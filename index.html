@@ -87,6 +87,8 @@ function sfx(k){if(!AC||S.muted)return;const t=AC.currentTime;
  else if(k==='glitch'){for(let i=0;i<10;i++)tone(rnd(80,900),t+i*.03,.05,'sawtooth',.05)}
  else if(k==='shutter'){tone(1800,t,.04,'square',.08);tone(900,t+.05,.06,'square',.08)}
  else if(k==='low'){tone(55,t,2,'sine',.2);tone(58,t,2,'sine',.15)}
+ else if(k==='heartbeat'){tone(70,t,.14,'sine',.22);tone(60,t+.18,.18,'sine',.26)}
+ else if(k==='scream'){for(let i=0;i<14;i++)tone(rnd(300,1600),t+i*.025,.07,'sawtooth',.14);tone(90,t,.6,'square',.2)}
  else if(k==='happy'){[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.1,.4,'sine',.13))}}
 setInterval(musicTick,60);
 
@@ -106,7 +108,7 @@ const JOY={x:1000,y:700,vis:0};
 const BUNLINES=[["Hi! Welcome to Happy Joy World! Collect the sun stars!"],["Isn't everything wonderful? Everything is wonderful."],["Did the flowers always look at you like that? No. Of course they did."],["Please keep smiling. It helps."],["You can leave any time. ...Why would you?"]];
 let bunSaid=-1,pauseMsg=null,bunClicks=0;
 function chapter(){return Math.min(4,Math.floor(S.stars/3))}
-const WHISPERS=["(the flowers whisper: stay... stay...)","(something hums the happy song, off key)","(you feel like you have done this before)","(Joy is always watching. Joy is always smiling.)","(the path behind you is gone now)"];
+const WHISPERS=["(the flowers whisper: stay... stay...)","(something hums the happy song, off key)","(you feel like you have done this before)","(Joy is always watching. Joy is always smiling.)","(the path behind you is gone now)","(don't turn around. Joy is closer than before.)","(the air feels thinner here)","(you counted the stars wrong. there were always thirteen.)"];
 let whisperI=0;
 function updateWorld(dt){
  let dx=0,dy=0;if(keys['arrowleft']||keys['a'])dx--;if(keys['arrowright']||keys['d'])dx++;if(keys['arrowup']||keys['w'])dy--;if(keys['arrowdown']||keys['s'])dy++;
@@ -120,9 +122,13 @@ function updateWorld(dt){
  if(Math.hypot(P.x-BUN.x,P.y-BUN.y)<60&&(keys['e']||ptr.tap)&&!S._bunCd){S._bunCd=1;bunClicks++;setTimeout(()=>S._bunCd=0,500);
   if(bunClicks===8&&!S.done.bun8){S.done.bun8=1;say("Mr Bun: 'I used to be a person, you know. Just kidding! Ha ha ha. Ha.'",4500);S.glitch=.3}}
  if(S.stars>=12&&Math.hypot(P.x-GATE.x,P.y-GATE.y-40)<70&&S.state==='play')startReveal();
- // Joy creeps in only when you stand still or later chapters
+ // Joy creeps in only when you stand still or later chapters; at high creep Joy actively stalks the player
  JOY.vis+=((S.creep>.45?(S.idle>3?1:.35):0)-JOY.vis)*dt*.8;
- const ch=chapter();const tx=[1000,1000,900,700,560][ch],ty=[700,700,800,900,950][ch];JOY.x+=(tx-JOY.x)*dt*.2;JOY.y+=(ty-JOY.y)*dt*.2;
+ const ch=chapter();const chase=S.creep>.65;
+ if(chase){const dxj=P.x-JOY.x,dyj=P.y-JOY.y,dj=Math.hypot(dxj,dyj)||1;const sp2=38+S.creep*34;JOY.x+=dxj/dj*sp2*dt;JOY.y+=dyj/dj*sp2*dt;
+  const near=Math.hypot(P.x-JOY.x,P.y-JOY.y);if(near<260&&!S._hb){S._hb=1;sfx('heartbeat')}if(near>=260)S._hb=0;
+  if(near<70&&!S.done.jump2&&S.stars>=8){enqueue(()=>jumpscare2())}}
+ else{const tx=[1000,1000,900,700,560][ch],ty=[700,700,800,900,950][ch];JOY.x+=(tx-JOY.x)*dt*.2;JOY.y+=(ty-JOY.y)*dt*.2}
  if(S.idle>18&&S.idle%7<dt+.02){say(WHISPERS[whisperI++%WHISPERS.length],3800)}
  if(S.creep>.5&&Math.random()<dt*.02)flickerTitle();
  updateBalloons(dt);ptr.tap=false;
@@ -170,8 +176,9 @@ function drawWorld(){
  drawBalloons();
  g.restore();
  // mood overlays
- if(c>0){const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*(.55-c*.25),W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(40,10,50,0)');v.addColorStop(1,`rgba(40,10,50,${c*.55})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
+ if(c>0){const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*(.5-c*.3),W/2,H/2,Math.max(W,H)*.7);v.addColorStop(0,'rgba(30,5,40,0)');v.addColorStop(1,`rgba(30,5,40,${c*.7})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
  if(c>.6){g.save();g.globalAlpha=(c-.6)*1.3;g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(0,0,W,H);g.restore()}
+ if(c>.7&&S._hb){g.fillStyle=`rgba(140,10,30,${(Math.sin(t*5)*.5+.5)*(c-.7)*.5})`;g.fillRect(0,0,W,H)}
  if(c>.3){g.globalAlpha=Math.min(.12,(c-.3)*.25);for(let i=0;i<H;i+=3){g.fillStyle=i%6?'#000':'#fff';g.fillRect(0,i,W,1)}g.globalAlpha=1}
  if(S.glitch>0){S.glitch-=1/60;for(let i=0;i<6;i++){g.fillStyle=`rgba(${i%2?255:0},${i%3?80:255},255,.25)`;g.fillRect(0,rnd(0,H),W,rnd(2,18))}}
  drawSun();
@@ -193,8 +200,16 @@ function drawGate(){const x=GATE.x,y=GATE.y,open=S.stars>=12;const cols=['#ff6f9
  for(let i=0;i<6;i++){g.strokeStyle=cols[i];g.lineWidth=12;g.globalAlpha=open?1:.35;g.beginPath();g.arc(x,y+80,70-i*10,Math.PI,0);g.stroke()}g.globalAlpha=1;
  if(open){g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(x,y+70,22,40,0,0,7);g.fill()}
  g.fillStyle='#8a5a8a';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText(open?'The Rainbow Gate is open!':'Rainbow Gate ('+S.stars+'/12 stars)',x,y+110)}
-function drawJoy(){const a=JOY.vis*.9;g.save();g.globalAlpha=a;g.translate(JOY.x,JOY.y);g.fillStyle='#f3eaf5';g.beginPath();g.ellipse(0,-60,18,60,0,0,7);g.fill();g.beginPath();g.arc(0,-130,26,0,7);g.fill();
- g.fillStyle='#1a0f1f';for(const s of[-1,1]){g.beginPath();g.ellipse(s*9,-133,4,7,0,0,7);g.fill()}g.strokeStyle='#1a0f1f';g.lineWidth=3;g.beginPath();g.arc(0,-126,13,.1*Math.PI,.9*Math.PI);g.stroke();g.restore()}
+function drawJoy(){const a=JOY.vis*.9,c=S.creep;g.save();g.globalAlpha=a;g.translate(JOY.x,JOY.y);
+ const stretch=1+c*.6;g.fillStyle='#f3eaf5';g.beginPath();g.ellipse(0,-60*stretch,18,60*stretch,0,0,7);g.fill();g.beginPath();g.arc(0,-130*stretch,26,0,7);g.fill();
+ if(c>.7){g.strokeStyle='#e8dcec';g.lineWidth=5;for(const s of[-1,1]){g.beginPath();g.moveTo(s*14,-90*stretch);g.lineTo(s*34,-30*stretch+Math.sin(S.time*4)*6);g.stroke()}}
+ g.fillStyle='#1a0f1f';const eyeY=-133*stretch;
+ if(c>.75){for(const s of[-2,-.7,.7,2]){g.beginPath();g.ellipse(s*7,eyeY,3,6,0,0,7);g.fill()}}
+ else{for(const s of[-1,1]){g.beginPath();g.ellipse(s*9,eyeY,4,7,0,0,7);g.fill()}}
+ g.strokeStyle='#1a0f1f';g.lineWidth=3;
+ if(c>.8){g.beginPath();g.moveTo(-13,eyeY+9);for(let i=0;i<=6;i++)g.lineTo(-13+i*4.3,eyeY+9+(i%2?6:0));g.stroke()}
+ else{g.beginPath();g.arc(0,eyeY+7,13,.1*Math.PI,.9*Math.PI);g.stroke()}
+ g.restore()}
 // sun in the corner (secret: click 5 times)
 let sunClicks=0;const SUN={x:60,y:60,r:34};
 function drawSun(){const c=S.creep,w=Math.sin(S.time*2)*3;g.fillStyle='#ffd23f';for(let i=0;i<12;i++){const a=i*Math.PI/6+S.time*.3;g.beginPath();g.arc(SUN.x+Math.cos(a)*(SUN.r+9),SUN.y+Math.sin(a)*(SUN.r+9),5,0,7);g.fill()}
@@ -265,9 +280,17 @@ function jumpscare(after){if(S.done.jump1){after&&after();return}S.done.jump1=1;
  x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#f3eaf5';x.beginPath();x.arc(200,200,140,0,7);x.fill();x.fillStyle='#1a0f1f';x.beginPath();x.ellipse(150,190,16,30,0,0,7);x.ellipse(250,190,16,30,0,0,7);x.fill();x.strokeStyle='#1a0f1f';x.lineWidth=8;x.beginPath();x.arc(200,230,70,.05*Math.PI,.95*Math.PI);x.stroke();
  sfx('glitch');sfx('low');S.glitch=1;
  setTimeout(()=>{jc.remove();say("Just kidding! Deep breath — it's only a drawing.",3200);after&&after()},420)}
+function jumpscare2(){if(S.done.jump2)return;S.done.jump2=1;const jc=document.createElement('div');jc.style.cssText='position:fixed;inset:0;z-index:25;background:#000;display:flex;align-items:center;justify-content:center';document.body.appendChild(jc);
+ const pc=document.createElement('canvas');pc.width=400;pc.height=400;pc.style.cssText='width:min(95vmin,620px);height:min(95vmin,620px)';jc.appendChild(pc);const x=pc.getContext('2d');
+ x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#e9d9ee';x.beginPath();x.arc(200,200,170,0,7);x.fill();x.fillStyle='#120810';
+ for(const s of[-2,-.7,.7,2]){x.beginPath();x.ellipse(200+s*22,195,10,19,0,0,7);x.fill()}
+ x.strokeStyle='#120810';x.lineWidth=11;x.beginPath();x.moveTo(140,255);for(let i=0;i<=8;i++)x.lineTo(140+i*15,255+(i%2?16:0));x.stroke();
+ sfx('scream');S.glitch=1.4;
+ setTimeout(()=>{jc.remove();say("It's only a game, "+esc(S.name)+". Joy would never really hurt you.",3800)},520);
+}
 function virusCard(){S.glitch=.6;sfx('warn');show('<h2>WARNING!! HAPPY VIRUS FOUND</h2><p>Too much joy detected in this game. Scanning your smile...</p><div class="bar"><i id="vb"></i></div><p id="vt">3 hugs found</p><small>(fake game screen, nothing on your device is scanned)</small>',{row:1,list:[['Fix it',()=>{hide();say('Fixed! ...Mostly.',2500)},1],['Ignore',()=>{hide();say('Ignoring Joy is rude.',2500)}]]},'virus');setTimeout(()=>{const b=$('vb');if(b)b.style.width='96%'},50);let n=3;const iv=setInterval(()=>{const e=$('vt');if(!e||!ov.classList.contains('on')){clearInterval(iv);return}n+=Math.floor(rnd(2,40));e.textContent=n+' hugs found'},400)}
 function crashScreen(after){S.paused=true;busy=true;sfx('glitch');const c=$('crash');c.classList.add('on');
- c.innerHTML='<b>Happy Joy World has stopped being happy.</b><br><br>ERROR: JOY_NOT_FOUND<br>Collecting smiles... 100%<br><br>Nobody is happy here. Nobody is leaving.<br><br><span id="cr">Tap or press any key to restart</span>';
+ c.innerHTML='<b>Happy Joy World has stopped being happy.</b><br><br>ERROR: JOY_NOT_FOUND<br>Collecting smiles... 100%<br>Searching for '+esc(S.name)+'... found.<br><br>Nobody is happy here. Nobody is leaving.<br><br><span id="cr">Tap or press any key to restart</span>';
  const go=()=>{c.classList.remove('on');removeEventListener('keydown',go);c.onclick=null;S.glitch=1;sfx('happy');S.paused=false;busy=false;S.lastEvent=S.time;say('Phew. Everything is fine now. Everything is fine.',3000);after&&after()};setTimeout(()=>{c.onclick=go;addEventListener('keydown',go)},900)}
 
 let last=performance.now();
