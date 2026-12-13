@@ -221,19 +221,19 @@ function drawGate(){const x=GATE.x,y=GATE.y,open=S.stars>=12;const cols=['#ff6f9
  g.fillStyle='#8a5a8a';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText(open?'The Rainbow Gate is open!':'Rainbow Gate ('+S.stars+'/12 stars)',x,y+110)}
 function drawJoy(){const a=JOY.vis*.9,c=S.creep;g.save();g.globalAlpha=a;
  const jit=c>.5?(Math.random()-.5)*c*8:0;g.translate(JOY.x+jit,JOY.y);
- const stretch=1+c*1.1;
+ const stretch=1+c*.4;
  // soft ground shadow, always a little unsettling
  g.fillStyle=`rgba(10,0,15,${.25+c*.2})`;g.beginPath();g.ellipse(0,4,22+c*8,8,0,0,7);g.fill();
  // long thin limbs trail down before the body, more as creep rises
  if(c>.25){const limbs=c>.75?4:2;g.strokeStyle=`rgba(230,215,235,${.7+c*.3})`;g.lineWidth=3+c*2;
   for(let i=0;i<limbs;i++){const s=i%2?1:-1,o=Math.floor(i/2)*10;
-   g.beginPath();g.moveTo(s*(10+o),-20*stretch);
-   const kx=s*(26+o+Math.sin(S.time*2.3+i)*5*c),ky=-6*stretch+Math.cos(S.time*1.7+i)*6*c;
-   g.quadraticCurveTo(s*(18+o),-10*stretch,kx,ky);g.stroke();
+   g.beginPath();g.moveTo(s*(10+o),-10*stretch);
+   const kx=s*(26+o+Math.sin(S.time*2.3+i)*5*c),ky=6*stretch+Math.cos(S.time*1.7+i)*6*c;
+   g.quadraticCurveTo(s*(18+o),-2*stretch,kx,ky);g.stroke();
    if(c>.55){g.fillStyle='rgba(30,15,35,.85)';for(const d of[-1,0,1])  {g.beginPath();g.moveTo(kx,ky);g.lineTo(kx+d*4,ky+9+c*4);g.lineWidth=2;g.strokeStyle='rgba(30,15,35,.85)';g.stroke()}}}}
  // body: pale, gaunt, increasingly gaunt/grey with creep
  const bodyCol=mix([243,234,245],[150,140,155],Math.min(1,c*1.1));
- g.fillStyle=bodyCol;g.beginPath();g.ellipse(0,-60*stretch,16-c*3,60*stretch,0,0,7);g.fill();
+ g.fillStyle=bodyCol;g.beginPath();g.ellipse(0,-60*stretch,18-c*3,60*stretch,0,0,7);g.fill();
  g.beginPath();g.arc(0,-128*stretch,25-c*3,0,7);g.fill();
  // sunken cheeks / hollows at high creep
  if(c>.6){g.fillStyle=`rgba(90,70,95,${(c-.6)*.9})`;for(const s of[-1,1]){g.beginPath();g.ellipse(s*13,-118*stretch,7,11,0,0,7);g.fill()}}
