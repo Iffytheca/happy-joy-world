@@ -124,10 +124,10 @@ function updateWorld(dt){
  if(S.stars>=12&&Math.hypot(P.x-GATE.x,P.y-GATE.y-40)<70&&S.state==='play')startReveal();
  // Joy creeps in only when you stand still or later chapters; at high creep Joy actively stalks the player
  JOY.vis+=((S.creep>.45?(S.idle>3?1:.35):0)-JOY.vis)*dt*.8;
- const ch=chapter();const chase=S.creep>.65;
+ const ch=chapter();const chase=S.creep>(.65-(S.visitBonus||0));
  if(chase){const dxj=P.x-JOY.x,dyj=P.y-JOY.y,dj=Math.hypot(dxj,dyj)||1;const sp2=38+S.creep*34;JOY.x+=dxj/dj*sp2*dt;JOY.y+=dyj/dj*sp2*dt;
   const near=Math.hypot(P.x-JOY.x,P.y-JOY.y);if(near<260&&!S._hb){S._hb=1;sfx('heartbeat')}if(near>=260)S._hb=0;
-  if(near<70&&!S.done.jump2&&S.stars>=8){enqueue(()=>jumpscare2())}}
+  if(near<70&&!S.done.jump2&&S.stars>=Math.max(3,8-Math.round((S.visitBonus||0)*20))){enqueue(()=>jumpscare2())}}
  else{const tx=[1000,1000,900,700,560][ch],ty=[700,700,800,900,950][ch];JOY.x+=(tx-JOY.x)*dt*.2;JOY.y+=(ty-JOY.y)*dt*.2}
  if(S.idle>18&&S.idle%7<dt+.02){say(WHISPERS[whisperI++%WHISPERS.length],3800)}
  if(S.creep>.5&&Math.random()<dt*.02)flickerTitle();
@@ -238,7 +238,7 @@ function show(html,btns,cls){card.className='card '+(cls||'');card.innerHTML=htm
 function hide(){ov.classList.remove('on');S.paused=false;busy=false;S.lastEvent=S.time;if(queue.length)queue.shift()()}
 function enqueue(f){if(busy||S.state!=='play'){queue.push(f)}else f()}
 // friendly one-time notice (before any scare)
-function noticeCard(next){show('<h2>Hello, '+esc(S.name)+'!</h2><p>Heads up: Happy Joy World is a spooky game in disguise. It pretends to be a different kind of game, and it may play tricks like fake warning screens.</p><p>Later it may ask to use your <b>camera</b> as a one-time scare. You can always say no. Nothing is saved, recorded or sent anywhere, and the camera turns right off.</p>',{list:[['OK, I get it',()=>{hide();next()},1]]})}
+function noticeCard(next,extra){show('<h2>Hello, '+esc(S.name)+'!</h2><p>Heads up: Happy Joy World is a spooky game in disguise. It pretends to be a different kind of game, and it may play tricks like fake warning screens.</p><p>Later it may ask to use your <b>camera</b> as a one-time scare. You can always say no. Nothing is saved, recorded or sent anywhere, and the camera turns right off.'+(extra||'')+'</p>',{list:[['OK, I get it',()=>{hide();next()},1]]})}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 // fake permission cards (generic style, no brand)
 function permCard(what,silly,after,why){S.glitch=.15;sfx('pop');show('<h2>"Happy Joy World" would like to access '+what+'</h2><p>'+why+'</p><small>(just pretend, this is part of the game)</small>',{list:[['Allow',()=>{hide();after(true)},1],['Don\'t Allow',()=>{if(silly){say('Joy asks again, very nicely. Okay, okay. Joy understands.',3500)}hide();after(false)}]]})}
@@ -270,7 +270,7 @@ function visitCount(){let n=1;try{n=(parseInt(localStorage.getItem('hjw_visits')
 function deviceType(){const ua=navigator.userAgent||'';const touch=(navigator.maxTouchPoints||0)>0;if(/mobi|android|iphone/i.test(ua))return'a phone';if(/ipad|tablet/i.test(ua)||(touch&&!/mobi/i.test(ua)))return'a tablet';return'a computer'}
 function infoCard(after){const h=new Date().getHours(),tod=h<5?'the middle of the night':h<12?'the morning':h<17?'the afternoon':h<21?'the evening':'late at night';const mins=Math.max(1,Math.round(S.time/60));
  const gm=knownGames();const gl=gm.length?'<p>And you played <b>'+gm.slice(0,3).map(esc).join('</b>, <b>')+'</b>, didn\'t you? Joy likes those games. Joy is not jealous.</p>':'<p>You have not played other games here. Joy is glad. Joy is very glad.</p>';
- const visits=visitCount(),dev=deviceType(),lang=(navigator.language||'en').split('-')[0];
+ const visits=S.visitN||1,dev=deviceType(),lang=(navigator.language||'en').split('-')[0];
  const visitLine=visits>1?'This is visit number <b>'+visits+'</b>. Joy remembers every time.':'This is your first visit. Joy will remember this one.';
  show('<h2>Joy knows things</h2><p>Your name is <b>'+esc(S.name)+'</b>. It is '+tod+'. You have played for '+mins+' minute'+(mins>1?'s':'')+'. You are on '+dev+', window '+W+' by '+H+', speaking '+lang+'.</p><p>'+visitLine+'</p>'+gl+'<small>(all of this stays on your device and is never sent anywhere)</small>',{list:[['Okay, that is spooky',()=>{hide();after&&after()},1]]})}
 function taskManagerCard(after){sfx('warn');const rows=[['JOY.exe','99%','your smile'],['happiness.dll','87%','running'],[esc(S.name)+'.save','—','being watched'],['reality.sys','12%','not responding']];
@@ -314,9 +314,12 @@ function togglePause(){if(S.state!=='play'||busy)return;if(S.pm){hidePause();ret
  S.pm=1;S.paused=true;show('<h2>Paused</h2>',{list:[['Resume',()=>hidePause(),1],['It\'s just a game (calm down)',()=>{calm();hidePause();say('Deep breath. It is just a game. Joy is a drawing. You are safe!',4500)}],['Restart',()=>location.reload()],['Sound: '+(S.muted?'off':'on'),()=>{S.muted=!S.muted;S.pm=0;hide();togglePause()}]]})}
 function hidePause(){S.pm=0;hide()}
 $('pausebtn').onclick=togglePause;
-$('go').onclick=()=>{S.name=($('nm').value||'Friend').trim().slice(0,14)||'Friend';initAudio();$('title').style.display='none';S.state='play';S.paused=true;noticeCard(()=>{S.paused=false})};
+$('go').onclick=()=>{S.name=($('nm').value||'Friend').trim().slice(0,14)||'Friend';initAudio();$('title').style.display='none';S.state='play';S.paused=true;
+ S.visitN=visitCount();S.visitBonus=clamp((S.visitN-1)*.07,0,.35);
+ const extra=S.visitN>1?' Joy remembers you from last time. It starts a little closer today.':'';
+ noticeCard(()=>{S.paused=false},extra)};
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
- if(S.state==='play'&&!S.paused){S.time+=dt;S.creep=Math.max(S.creep,Math.min(1,S.stars/12*.95)*1);updateWorld(dt)}
+ if(S.state==='play'&&!S.paused){S.time+=dt;S.creep=Math.max(S.creep,S.visitBonus||0,Math.min(1,S.stars/12*.95)*1);updateWorld(dt)}
  drawWorld();$('hud').textContent=S.state==='play'?'Stars: '+S.stars+' / 12':'';requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 window.__hjw={S,onStar,startReveal};
