@@ -220,34 +220,34 @@ function drawGate(){const x=GATE.x,y=GATE.y,open=S.stars>=12;const cols=['#ff6f9
  if(open){g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(x,y+70,22,40,0,0,7);g.fill()}
  g.fillStyle='#8a5a8a';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText(open?'The Rainbow Gate is open!':'Rainbow Gate ('+S.stars+'/12 stars)',x,y+110)}
 function drawJoy(){const a=JOY.vis*.9,c=S.creep;g.save();g.globalAlpha=a;
- const jit=c>.5?(Math.random()-.5)*c*8:0;g.translate(JOY.x+jit,JOY.y);
- const stretch=1+c*.4;
- // soft ground shadow, always a little unsettling
- g.fillStyle=`rgba(10,0,15,${.25+c*.2})`;g.beginPath();g.ellipse(0,4,22+c*8,8,0,0,7);g.fill();
- // long thin limbs trail down before the body, more as creep rises
- if(c>.25){const limbs=c>.75?4:2;g.strokeStyle=`rgba(230,215,235,${.7+c*.3})`;g.lineWidth=3+c*2;
-  for(let i=0;i<limbs;i++){const s=i%2?1:-1,o=Math.floor(i/2)*10;
-   g.beginPath();g.moveTo(s*(10+o),-10*stretch);
-   const kx=s*(26+o+Math.sin(S.time*2.3+i)*5*c),ky=6*stretch+Math.cos(S.time*1.7+i)*6*c;
-   g.quadraticCurveTo(s*(18+o),-2*stretch,kx,ky);g.stroke();
-   if(c>.55){g.fillStyle='rgba(30,15,35,.85)';for(const d of[-1,0,1])  {g.beginPath();g.moveTo(kx,ky);g.lineTo(kx+d*4,ky+9+c*4);g.lineWidth=2;g.strokeStyle='rgba(30,15,35,.85)';g.stroke()}}}}
- // body: pale, gaunt, increasingly gaunt/grey with creep
- const bodyCol=mix([243,234,245],[150,140,155],Math.min(1,c*1.1));
- g.fillStyle=bodyCol;g.beginPath();g.ellipse(0,-60*stretch,18-c*3,60*stretch,0,0,7);g.fill();
- g.beginPath();g.arc(0,-128*stretch,25-c*3,0,7);g.fill();
- // sunken cheeks / hollows at high creep
- if(c>.6){g.fillStyle=`rgba(90,70,95,${(c-.6)*.9})`;for(const s of[-1,1]){g.beginPath();g.ellipse(s*13,-118*stretch,7,11,0,0,7);g.fill()}}
- const eyeY=-131*stretch;
- if(c>.75){g.fillStyle='#0d0710';for(const s of[-2,-.7,.7,2]){g.beginPath();g.ellipse(s*7,eyeY,3.4,7,0,0,7);g.fill()}}
- else if(c>.4){g.fillStyle='#1a0f1f';for(const s of[-1,1]){g.beginPath();g.ellipse(s*9+Math.sin(S.time*3)*1,eyeY,4.5,8,0,0,7);g.fill()}
-  // faint tear-like streak, unsettling not graphic
-  g.strokeStyle='rgba(60,40,70,.5)';g.lineWidth=2;for(const s of[-1,1]){g.beginPath();g.moveTo(s*9,eyeY+6);g.lineTo(s*9,eyeY+20);g.stroke()}}
- else{g.fillStyle='#1a0f1f';for(const s of[-1,1]){g.beginPath();g.ellipse(s*9,eyeY,4,7,0,0,7);g.fill()}}
- g.strokeStyle='#120a17';g.lineWidth=3;
- if(c>.8){g.beginPath();g.moveTo(-15,eyeY+10);for(let i=0;i<=7;i++)g.lineTo(-15+i*4.3,eyeY+10+(i%2?8:0));g.stroke();
-  g.fillStyle='#120a17';for(let i=0;i<7;i++){g.beginPath();g.moveTo(-15+i*4.3,eyeY+10+(i%2?8:0));g.lineTo(-15+i*4.3+2.1,eyeY+2);g.lineTo(-15+(i+1)*4.3,eyeY+10+((i+1)%2?8:0));g.closePath();g.fill()}}
- else if(c>.5){g.beginPath();g.moveTo(-11,eyeY+8);g.quadraticCurveTo(0,eyeY+16+Math.sin(S.time*2)*2,11,eyeY+8);g.stroke()}
- else{g.beginPath();g.arc(0,eyeY+7,13,.1*Math.PI,.9*Math.PI);g.stroke()}
+ const jit=c>.5?(Math.random()-.5)*c*6:0;g.translate(JOY.x+jit,JOY.y);
+ const sway=Math.sin(S.time*1.1)*(2+c*3);
+ // ground shadow
+ g.fillStyle=`rgba(10,0,15,${.25+c*.2})`;g.beginPath();g.ellipse(0,4,24,8,0,0,7);g.fill();
+ // thin arms hang at the sides, swaying; fingers only show at high creep
+ g.strokeStyle=mix([225,215,228],[70,60,80],Math.min(1,c*1.2));g.lineWidth=4;g.lineCap='round';
+ for(const s of[-1,1]){const shx=s*20,shy=-118,hx=s*(26+Math.sin(S.time*.8+s)*3+c*6),hy=-40+Math.cos(S.time*.8+s)*4-c*8;
+  g.beginPath();g.moveTo(shx+sway*.3,shy);g.quadraticCurveTo(s*30+sway*.5,-80,hx+sway,hy);g.stroke();
+  if(c>.55){g.lineWidth=2.5;for(const d of[-6,0,6]){g.beginPath();g.moveTo(hx+sway,hy);g.lineTo(hx+sway+d*.6,hy+13);g.stroke()}g.lineWidth=4}}
+ // body: a tall narrow tapered robe shape
+ const bodyCol=mix([243,234,245],[120,108,128],Math.min(1,c*1.2));
+ g.fillStyle=bodyCol;g.beginPath();g.moveTo(-16,-118);g.quadraticCurveTo(-22+sway*.2,-55,-13+sway*.3,0);g.lineTo(13+sway*.3,0);g.quadraticCurveTo(22+sway*.2,-55,16,-118);g.closePath();g.fill();
+ // head, slightly tilted
+ g.save();g.translate(0+sway*.2,-140);g.rotate(sway*.01);
+ g.fillStyle=mix([246,238,248],[205,194,210],Math.min(1,c*1.1));g.beginPath();g.ellipse(0,0,20,23,0,0,7);g.fill();
+ if(c>.6){g.fillStyle=`rgba(85,65,95,${(c-.6)*.8})`;for(const s of[-1,1]){g.beginPath();g.ellipse(s*12,7,6,9,0,0,7);g.fill()}}
+ // solid dark almond eyes, no cute pupils
+ g.fillStyle='#120a17';for(const s of[-1,1]){g.beginPath();g.ellipse(s*8,-2,4.2,7,0,0,7);g.fill()}
+ // one visible tear, always present once Joy appears
+ g.fillStyle='rgba(140,170,205,.85)';g.beginPath();g.moveTo(8,5);g.quadraticCurveTo(12,13+Math.sin(S.time*1.3)*1.5,8,18+Math.sin(S.time*1.3)*1.5);g.quadraticCurveTo(4,13,8,5);g.fill();
+ g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(7,10,1,2,0,0,7);g.fill();
+ // mouth: neutral by default, downturned mid, jagged teeth only at the worst
+ g.strokeStyle='#120a17';g.lineWidth=2.4;
+ if(c>.8){g.beginPath();g.moveTo(-11,13);for(let i=0;i<=6;i++)g.lineTo(-11+i*3.7,13+(i%2?6:0));g.stroke();
+  g.fillStyle='#120a17';for(let i=0;i<6;i++){g.beginPath();g.moveTo(-11+i*3.7,13+(i%2?6:0));g.lineTo(-11+i*3.7+1.8,15);g.lineTo(-11+(i+1)*3.7,13+((i+1)%2?6:0));g.closePath();g.fill()}}
+ else if(c>.45){g.beginPath();g.moveTo(-9,13);g.quadraticCurveTo(0,10+Math.sin(S.time*1.5)*1,9,13);g.stroke()}
+ else{g.beginPath();g.moveTo(-9,13);g.lineTo(9,13);g.stroke()}
+ g.restore();
  g.restore()}
 // sun in the corner (secret: click 5 times)
 let sunClicks=0;const SUN={x:60,y:60,r:34};
