@@ -280,6 +280,15 @@ function jumpscare(after){if(S.done.jump1){after&&after();return}S.done.jump1=1;
  x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#f3eaf5';x.beginPath();x.arc(200,200,140,0,7);x.fill();x.fillStyle='#1a0f1f';x.beginPath();x.ellipse(150,190,16,30,0,0,7);x.ellipse(250,190,16,30,0,0,7);x.fill();x.strokeStyle='#1a0f1f';x.lineWidth=8;x.beginPath();x.arc(200,230,70,.05*Math.PI,.95*Math.PI);x.stroke();
  sfx('glitch');sfx('low');S.glitch=1;
  setTimeout(()=>{jc.remove();say("Just kidding! Deep breath — it's only a drawing.",3200);after&&after()},420)}
+// real browser notification scare: standard permission-gated API, no files, no persistence beyond the browser's own revocable permission
+function notifyScare(after){if(!('Notification'in window)){after&&after();return}
+ show('<h2>One more scare?</h2><p>Happy Joy World would like to send you a real notification, the kind any app can, as one last scare. It only happens once, right now, nothing is scheduled or saved, and you can turn it off anytime in your browser\'s site settings.</p>',{list:[['Yes, let Joy notify me (real)',()=>{hide();realNotify(after)},1],['No thanks, keep it in the game',()=>{hide();fakeNotify(after)}]]})}
+async function realNotify(after){try{let perm=Notification.permission;if(perm==='default')perm=await Notification.requestPermission();
+  if(perm==='granted'){const lines=["Joy misses you already.","Don't forget to come back.","Everything is still happy here.","...stay..."];new Notification('Happy Joy World',{body:lines[Math.floor(rnd(0,lines.length))]});say('Check your notifications. Joy says hi.',3500)}
+  else{say('Your browser said no. Joy drew you a note instead.',3000);fakeNotify()}}catch(e){fakeNotify()}after&&after()}
+function fakeNotify(after){const n=document.createElement('div');n.style.cssText='position:fixed;top:14px;right:14px;max-width:300px;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:40;font-size:14px;color:#5a3560;transform:translateX(120%);transition:transform .4s';
+ n.innerHTML='<b>Happy Joy World</b><br>Joy misses you already.';document.body.appendChild(n);requestAnimationFrame(()=>n.style.transform='translateX(0)');
+ setTimeout(()=>{n.style.transform='translateX(120%)';setTimeout(()=>n.remove(),500)},3200);after&&after()}
 function jumpscare2(){if(S.done.jump2)return;S.done.jump2=1;const jc=document.createElement('div');jc.style.cssText='position:fixed;inset:0;z-index:25;background:#000;display:flex;align-items:center;justify-content:center';document.body.appendChild(jc);
  const pc=document.createElement('canvas');pc.width=400;pc.height=400;pc.style.cssText='width:min(95vmin,620px);height:min(95vmin,620px)';jc.appendChild(pc);const x=pc.getContext('2d');
  x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#e9d9ee';x.beginPath();x.arc(200,200,170,0,7);x.fill();x.fillStyle='#120810';
@@ -305,7 +314,7 @@ function onStar(){const n=S.stars;
  else if(n===8){S.glitch=.4;sfx('glitch');say('The sky flickered. Did you see that?',3200)}
  else if(n===9)enqueue(()=>crashScreen());
  else if(n===10)enqueue(()=>infoCard(()=>enqueue(()=>cameraScare())));
- else if(n===11){S.glitch=.5;sfx('low');say('Only one star left. Stay a little longer.',3500)}}
+ else if(n===11){S.glitch=.5;sfx('low');say('Only one star left. Stay a little longer.',3500);enqueue(()=>notifyScare())}}
 function startReveal(){S.state='reveal';S.reveal=0;S.paused=true;sfx('low');
  show('<h2>Rainbow Gate</h2><p>"Thank you for staying, '+esc(S.name)+'. Nobody ever stays."</p>',{list:[['...',()=>{S.glitch=1.2;sfx('glitch');show('<h2>JUST KIDDING!</h2><p>It is just a game! Happy Joy World was made to be a little spooky and a lot of fun. Joy is a friendly drawing and nothing here was real. Great job, '+esc(S.name)+'!</p>',{list:[['Play again',()=>{location.reload()},1],['Stay in the calm meadow',()=>{calm();hide()}]]})},1]]});
  S.state='play'}
