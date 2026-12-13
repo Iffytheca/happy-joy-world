@@ -219,14 +219,34 @@ function drawGate(){const x=GATE.x,y=GATE.y,open=S.stars>=12;const cols=['#ff6f9
  for(let i=0;i<6;i++){g.strokeStyle=cols[i];g.lineWidth=12;g.globalAlpha=open?1:.35;g.beginPath();g.arc(x,y+80,70-i*10,Math.PI,0);g.stroke()}g.globalAlpha=1;
  if(open){g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(x,y+70,22,40,0,0,7);g.fill()}
  g.fillStyle='#8a5a8a';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText(open?'The Rainbow Gate is open!':'Rainbow Gate ('+S.stars+'/12 stars)',x,y+110)}
-function drawJoy(){const a=JOY.vis*.9,c=S.creep;g.save();g.globalAlpha=a;g.translate(JOY.x,JOY.y);
- const stretch=1+c*.6;g.fillStyle='#f3eaf5';g.beginPath();g.ellipse(0,-60*stretch,18,60*stretch,0,0,7);g.fill();g.beginPath();g.arc(0,-130*stretch,26,0,7);g.fill();
- if(c>.7){g.strokeStyle='#e8dcec';g.lineWidth=5;for(const s of[-1,1]){g.beginPath();g.moveTo(s*14,-90*stretch);g.lineTo(s*34,-30*stretch+Math.sin(S.time*4)*6);g.stroke()}}
- g.fillStyle='#1a0f1f';const eyeY=-133*stretch;
- if(c>.75){for(const s of[-2,-.7,.7,2]){g.beginPath();g.ellipse(s*7,eyeY,3,6,0,0,7);g.fill()}}
- else{for(const s of[-1,1]){g.beginPath();g.ellipse(s*9,eyeY,4,7,0,0,7);g.fill()}}
- g.strokeStyle='#1a0f1f';g.lineWidth=3;
- if(c>.8){g.beginPath();g.moveTo(-13,eyeY+9);for(let i=0;i<=6;i++)g.lineTo(-13+i*4.3,eyeY+9+(i%2?6:0));g.stroke()}
+function drawJoy(){const a=JOY.vis*.9,c=S.creep;g.save();g.globalAlpha=a;
+ const jit=c>.5?(Math.random()-.5)*c*8:0;g.translate(JOY.x+jit,JOY.y);
+ const stretch=1+c*1.1;
+ // soft ground shadow, always a little unsettling
+ g.fillStyle=`rgba(10,0,15,${.25+c*.2})`;g.beginPath();g.ellipse(0,4,22+c*8,8,0,0,7);g.fill();
+ // long thin limbs trail down before the body, more as creep rises
+ if(c>.25){const limbs=c>.75?4:2;g.strokeStyle=`rgba(230,215,235,${.7+c*.3})`;g.lineWidth=3+c*2;
+  for(let i=0;i<limbs;i++){const s=i%2?1:-1,o=Math.floor(i/2)*10;
+   g.beginPath();g.moveTo(s*(10+o),-20*stretch);
+   const kx=s*(26+o+Math.sin(S.time*2.3+i)*5*c),ky=-6*stretch+Math.cos(S.time*1.7+i)*6*c;
+   g.quadraticCurveTo(s*(18+o),-10*stretch,kx,ky);g.stroke();
+   if(c>.55){g.fillStyle='rgba(30,15,35,.85)';for(const d of[-1,0,1])  {g.beginPath();g.moveTo(kx,ky);g.lineTo(kx+d*4,ky+9+c*4);g.lineWidth=2;g.strokeStyle='rgba(30,15,35,.85)';g.stroke()}}}}
+ // body: pale, gaunt, increasingly gaunt/grey with creep
+ const bodyCol=mix([243,234,245],[150,140,155],Math.min(1,c*1.1));
+ g.fillStyle=bodyCol;g.beginPath();g.ellipse(0,-60*stretch,16-c*3,60*stretch,0,0,7);g.fill();
+ g.beginPath();g.arc(0,-128*stretch,25-c*3,0,7);g.fill();
+ // sunken cheeks / hollows at high creep
+ if(c>.6){g.fillStyle=`rgba(90,70,95,${(c-.6)*.9})`;for(const s of[-1,1]){g.beginPath();g.ellipse(s*13,-118*stretch,7,11,0,0,7);g.fill()}}
+ const eyeY=-131*stretch;
+ if(c>.75){g.fillStyle='#0d0710';for(const s of[-2,-.7,.7,2]){g.beginPath();g.ellipse(s*7,eyeY,3.4,7,0,0,7);g.fill()}}
+ else if(c>.4){g.fillStyle='#1a0f1f';for(const s of[-1,1]){g.beginPath();g.ellipse(s*9+Math.sin(S.time*3)*1,eyeY,4.5,8,0,0,7);g.fill()}
+  // faint tear-like streak, unsettling not graphic
+  g.strokeStyle='rgba(60,40,70,.5)';g.lineWidth=2;for(const s of[-1,1]){g.beginPath();g.moveTo(s*9,eyeY+6);g.lineTo(s*9,eyeY+20);g.stroke()}}
+ else{g.fillStyle='#1a0f1f';for(const s of[-1,1]){g.beginPath();g.ellipse(s*9,eyeY,4,7,0,0,7);g.fill()}}
+ g.strokeStyle='#120a17';g.lineWidth=3;
+ if(c>.8){g.beginPath();g.moveTo(-15,eyeY+10);for(let i=0;i<=7;i++)g.lineTo(-15+i*4.3,eyeY+10+(i%2?8:0));g.stroke();
+  g.fillStyle='#120a17';for(let i=0;i<7;i++){g.beginPath();g.moveTo(-15+i*4.3,eyeY+10+(i%2?8:0));g.lineTo(-15+i*4.3+2.1,eyeY+2);g.lineTo(-15+(i+1)*4.3,eyeY+10+((i+1)%2?8:0));g.closePath();g.fill()}}
+ else if(c>.5){g.beginPath();g.moveTo(-11,eyeY+8);g.quadraticCurveTo(0,eyeY+16+Math.sin(S.time*2)*2,11,eyeY+8);g.stroke()}
  else{g.beginPath();g.arc(0,eyeY+7,13,.1*Math.PI,.9*Math.PI);g.stroke()}
  g.restore()}
 // sun in the corner (secret: click 5 times)
@@ -350,6 +370,6 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
  if(S.state==='play'&&!S.paused){S.time+=dt;S.creep=Math.max(S.creep,S.visitBonus||0,Math.min(1,S.stars/12*.95)*1);updateWorld(dt)}
  drawWorld();$('hud').textContent=S.state==='play'?'Stars: '+S.stars+' / 12':'';requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__hjw={S,onStar,startReveal};
+window.__hjw={S,onStar,startReveal,JOY,P};
 
 </script></body></html>
