@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Happy Joy World</title>
+<meta name="claude:search" content="Happy Joy World is a cute, colourful 2D meadow game where you collect sun stars with a pink blob, but it slowly turns spooky. It plays pretend tricks like fake warning and crash screens. Similar to a meta horror or creepypasta cute game.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#fdeff7;font-family:"Trebuchet MS","Segoe UI",sans-serif;user-select:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;left:12px;bottom:12px;color:#fff;font-weight:700;font-size:18px;text-shadow:0 2px 0 rgba(120,60,120,.5);pointer-events:none}
+#pausebtn{position:fixed;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#ff9ec7;color:#fff;font-size:20px;font-weight:700;cursor:pointer}
+#say{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);max-width:min(560px,92vw);background:#fff;border:4px solid #ff9ec7;border-radius:22px;padding:10px 18px;font-size:18px;color:#6a3a6a;display:none;text-align:center;box-shadow:0 6px 0 #f3c1dc}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(40,20,50,.45);z-index:10}
+#ov.on{display:flex}
+.card{background:#fff;border-radius:22px;padding:22px 24px;max-width:min(420px,92vw);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.18);color:#5a3560}
+.card h2{margin:0 0 8px;font-size:22px}
+.card p{margin:6px 0 14px;font-size:16px;line-height:1.35}
+.card small{display:block;margin-top:10px;color:#aa88aa;font-size:11px}
+.btns{display:flex;flex-direction:column;gap:0;border-top:1px solid #e8d4e8;margin:0 -24px -22px}
+.btns button{background:none;border:0;border-top:1px solid #e8d4e8;padding:13px;font-size:17px;color:#e0509a;cursor:pointer;font-family:inherit}
+.btns button:first-child{border-top:0}.btns button.bold{font-weight:700}
+.btns.row{flex-direction:row}.btns.row button{flex:1;border-top:0;border-left:1px solid #e8d4e8}.btns.row button:first-child{border-left:0}
+.card.virus{background:#ffe3e8;border:5px dashed #ff4f78;color:#a0173a;animation:shk .4s infinite}
+.card.virus .bar{height:16px;background:#fff;border-radius:9px;overflow:hidden;margin:8px 0}
+.card.virus .bar i{display:block;height:100%;background:#ff4f78;width:0;transition:width 2.2s linear}
+@keyframes shk{0%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}75%{transform:translate(1px,2px)}}
+.card.virus .btns button{color:#c0214a}
+#crash{position:fixed;inset:0;background:#000;color:#9cf;z-index:20;display:none;padding:8vh 8vw;font-family:Consolas,monospace;font-size:clamp(14px,2.4vw,22px);line-height:1.5;cursor:pointer}
+#crash b{color:#f6a}#crash.on{display:block}
+#cam{position:fixed;inset:0;z-index:15;display:none;pointer-events:none}
+#cam.on{display:block}
+#cam .rec{position:absolute;left:5vw;top:5vh;color:#ff3355;font-weight:700;font-size:22px;font-family:Consolas,monospace}
+#cam .fr{position:absolute;inset:4vh 4vw;border:3px solid rgba(255,255,255,.8)}
+#flash{position:fixed;inset:0;background:#fff;z-index:30;opacity:0;pointer-events:none}
+#photo{position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;background:rgba(30,10,40,.7)}
+#photo.on{display:flex}
+#photo .pol{background:#fff;padding:14px 14px 40px;transform:rotate(-3deg);box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center;color:#555;font-size:16px}
+#photo canvas{position:static;width:min(70vw,420px);height:auto;display:block}
+#photo button,.menu button{margin-top:14px;padding:10px 22px;border-radius:20px;border:0;background:#ff9ec7;color:#fff;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.menu{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.menu button{margin:0}
+.menu button.calm{background:#7fd6a8}
+#title{position:fixed;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:linear-gradient(#bfe9ff,#ffe3f1)}
+#title .card{padding:30px}
+#title h1{margin:0;font-size:38px;color:#ff6fae;text-shadow:0 3px 0 #fff}
+#title input{font-size:18px;padding:8px 12px;border-radius:14px;border:3px solid #ffb6d6;text-align:center;width:80%;font-family:inherit}
+#title button{margin-top:14px;padding:12px 30px;border-radius:24px;border:0;background:#ff6fae;color:#fff;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"></div><button id="pausebtn" aria-label="Pause">II</button>
+<div id="say"></div>
+<div id="ov"><div class="card" id="card"></div></div>
+<div id="cam"><div class="fr"></div><div class="rec">REC</div></div>
+<div id="photo"><div class="pol"><canvas id="pc" width="420" height="300"></canvas><div id="pcap">me and you</div><button id="pclose">Close</button></div></div>
+<div id="crash"></div><div id="flash"></div>
+<div id="title"><div class="card"><h1>Happy Joy World</h1><p id="titlesub">A very happy place. Everyone is happy here.</p><p id="titleask">What is your name?</p><input id="nm" maxlength="14" placeholder="Friend"><br><button id="go">Play!</button><small>Arrows / WASD to move, or tap to walk. Esc pauses.</small></div></div>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/fake.js"></script>
+<script src="js/main.js"></script>
+</body></html>
