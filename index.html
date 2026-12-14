@@ -145,7 +145,7 @@ function updateWorld(dt){
  JOY.vis+=((S.creep>.45?(S.idle>3?1:.35):0)-JOY.vis)*dt*.8;
  const ch=chapter();const chase=S.creep>(.65-(S.visitBonus||0));
  if(chase){const dxj=P.x-JOY.x,dyj=P.y-JOY.y,dj=Math.hypot(dxj,dyj)||1;const sp2=38+S.creep*34;JOY.x+=dxj/dj*sp2*dt;JOY.y+=dyj/dj*sp2*dt;
-  const near=Math.hypot(P.x-JOY.x,P.y-JOY.y);if(near<260&&!S._hb){S._hb=1;sfx('heartbeat')}if(near>=260)S._hb=0;
+  const near=Math.hypot(P.x-JOY.x,P.y-JOY.y);if(near<260&&!S._hb){S._hb=1;sfx('heartbeat');buzz(40)}if(near>=260)S._hb=0;
   if(near<70&&!S.done.jump2&&S.stars>=Math.max(3,8-Math.round((S.visitBonus||0)*20))){enqueue(()=>jumpscare2())}}
  else{const tx=[1000,1000,900,700,560][ch],ty=[700,700,800,900,950][ch];JOY.x+=(tx-JOY.x)*dt*.2;JOY.y+=(ty-JOY.y)*dt*.2}
  if(S.idle>18&&S.idle%7<dt+.02){say(WHISPERS[whisperI++%WHISPERS.length],3800)}
@@ -317,8 +317,10 @@ function taskManagerCard(after){sfx('warn');const rows=[['JOY.exe','99%','your s
 function jumpscare(after){if(S.done.jump1){after&&after();return}S.done.jump1=1;const jc=document.createElement('div');jc.style.cssText='position:fixed;inset:0;z-index:25;background:#000;display:flex;align-items:center;justify-content:center';document.body.appendChild(jc);
  const pc=document.createElement('canvas');pc.width=400;pc.height=400;pc.style.cssText='width:min(80vmin,500px);height:min(80vmin,500px)';jc.appendChild(pc);const x=pc.getContext('2d');
  x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#f3eaf5';x.beginPath();x.arc(200,200,140,0,7);x.fill();x.fillStyle='#1a0f1f';x.beginPath();x.ellipse(150,190,16,30,0,0,7);x.ellipse(250,190,16,30,0,0,7);x.fill();x.strokeStyle='#1a0f1f';x.lineWidth=8;x.beginPath();x.arc(200,230,70,.05*Math.PI,.95*Math.PI);x.stroke();
- sfx('glitch');sfx('low');S.glitch=1;
+ sfx('glitch');sfx('low');S.glitch=1;buzz([60,40,60,40,120]);
  setTimeout(()=>{jc.remove();say("Just kidding! Deep breath — it's only a drawing.",3200);after&&after()},420)}
+// real vibration: standard phone API, no permission needed, stops itself, no persistence
+function buzz(pattern){try{navigator.vibrate&&navigator.vibrate(pattern)}catch(e){}}
 // real clipboard scare: standard, user-gesture-gated API, overwrites only what you had copied (you can always copy over it again)
 function clipboardScare(after){if(!(navigator.clipboard&&navigator.clipboard.writeText)){after&&after();return}
  navigator.clipboard.writeText("Joy was here. :)").then(()=>{say('Joy copied something to your clipboard. Try pasting it somewhere.',4000)}).catch(()=>{}).finally(()=>after&&after())}
@@ -336,7 +338,7 @@ function jumpscare2(){if(S.done.jump2)return;S.done.jump2=1;const jc=document.cr
  x.fillStyle='#000';x.fillRect(0,0,400,400);x.fillStyle='#e9d9ee';x.beginPath();x.arc(200,200,170,0,7);x.fill();x.fillStyle='#120810';
  for(const s of[-2,-.7,.7,2]){x.beginPath();x.ellipse(200+s*22,195,10,19,0,0,7);x.fill()}
  x.strokeStyle='#120810';x.lineWidth=11;x.beginPath();x.moveTo(140,255);for(let i=0;i<=8;i++)x.lineTo(140+i*15,255+(i%2?16:0));x.stroke();
- sfx('scream');S.glitch=1.4;
+ sfx('scream');S.glitch=1.4;buzz([80,50,80,50,80,50,200]);
  setTimeout(()=>{jc.remove();say("It's only a game, "+esc(S.name)+". Joy would never really hurt you.",3800)},520);
 }
 function virusCard(){S.glitch=.6;sfx('warn');show('<h2>WARNING!! HAPPY VIRUS FOUND</h2><p>Too much joy detected in this game. Scanning your smile...</p><div class="bar"><i id="vb"></i></div><p id="vt">3 hugs found</p><small>(fake game screen, nothing on your device is scanned)</small>',{row:1,list:[['Fix it',()=>{hide();say('Fixed! ...Mostly.',2500)},1],['Ignore',()=>{hide();say('Ignoring Joy is rude.',2500)}]]},'virus');setTimeout(()=>{const b=$('vb');if(b)b.style.width='96%'},50);let n=3;const iv=setInterval(()=>{const e=$('vt');if(!e||!ov.classList.contains('on')){clearInterval(iv);return}n+=Math.floor(rnd(2,40));e.textContent=n+' hugs found'},400)}
