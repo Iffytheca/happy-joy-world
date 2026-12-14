@@ -53,7 +53,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="cam"><div class="fr"></div><div class="rec">REC</div></div>
 <div id="photo"><div class="pol"><canvas id="pc" width="420" height="300"></canvas><div id="pcap">me and you</div><button id="pclose">Close</button></div></div>
 <div id="crash"></div><div id="flash"></div>
-<div id="title"><div class="card"><h1>Happy Joy World</h1><p>A very happy place. Everyone is happy here.</p><p>What is your name?</p><input id="nm" maxlength="14" placeholder="Friend"><br><button id="go">Play!</button><small>Arrows / WASD to move, or tap to walk. Esc pauses.</small></div></div>
+<div id="title"><div class="card"><h1>Happy Joy World</h1><p id="titlesub">A very happy place. Everyone is happy here.</p><p id="titleask">What is your name?</p><input id="nm" maxlength="14" placeholder="Friend"><br><button id="go">Play!</button><small>Arrows / WASD to move, or tap to walk. Esc pauses.</small></div></div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 let W=0,H=0;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
@@ -368,7 +368,10 @@ function togglePause(){if(S.state!=='play'||busy)return;if(S.pm){hidePause();ret
  S.pm=1;S.paused=true;show('<h2>Paused</h2>',{list:[['Resume',()=>hidePause(),1],['It\'s just a game (calm down)',()=>{calm();hidePause();say('Deep breath. It is just a game. Joy is a drawing. You are safe!',4500)}],['Restart',()=>location.reload()],['Sound: '+(S.muted?'off':'on'),()=>{S.muted=!S.muted;S.pm=0;hide();togglePause()}]]})}
 function hidePause(){S.pm=0;hide()}
 $('pausebtn').onclick=togglePause;
-$('go').onclick=()=>{S.name=($('nm').value||'Friend').trim().slice(0,14)||'Friend';initAudio();$('title').style.display='none';S.state='play';S.paused=true;
+// quietly remember the typed name locally (never read from the OS, never sent anywhere), so Joy can "already know" the player next time
+(function(){try{const saved=localStorage.getItem('hjw_name');if(saved){$('nm').value=saved;$('titlesub').textContent="Joy remembers you, "+saved+".";$('titleask').textContent='Still '+saved+'? Or tell Joy a different name.';$('go').textContent='Play again, '+saved+'!'}}catch(e){}})();
+$('go').onclick=()=>{S.name=($('nm').value||'Friend').trim().slice(0,14)||'Friend';try{localStorage.setItem('hjw_name',S.name)}catch(e){}
+ initAudio();$('title').style.display='none';S.state='play';S.paused=true;
  S.visitN=visitCount();S.visitBonus=clamp((S.visitN-1)*.07,0,.35);
  const extra=S.visitN>1?' Joy remembers you from last time. It starts a little closer today.':'';
  noticeCard(()=>{S.paused=false},extra)};
