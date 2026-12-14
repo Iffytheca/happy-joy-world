@@ -8,7 +8,7 @@ function onStar(){const n=S.stars;
  else if(n===6)enqueue(()=>taskManagerCard());
  else if(n===7)enqueue(()=>virusCard());
  else if(n===8){S.glitch=.4;sfx('glitch');say('The sky flickered. Did you see that?',3200)}
- else if(n===9)enqueue(()=>crashScreen());
+ else if(n===9)enqueue(()=>fakeLag());
  else if(n===10)enqueue(()=>infoCard(()=>enqueue(()=>cameraScare())));
  else if(n===11){S.glitch=.5;sfx('low');say('Only one star left. Stay a little longer.',3500);enqueue(()=>notifyScare())}
  else if(n===12){enqueue(()=>clipboardScare())}}
@@ -23,7 +23,12 @@ function togglePause(){if(S.state!=='play'||busy)return;if(S.pm){hidePause();ret
 function hidePause(){S.pm=0;hide()}
 $('pausebtn').onclick=togglePause;
 // quietly remember the typed name locally (never read from the OS, never sent anywhere), so Joy can "already know" the player next time
-(function(){try{const saved=localStorage.getItem('hjw_name');if(saved){$('nm').value=saved;$('titlesub').textContent="Joy remembers you, "+saved+".";$('titleask').textContent='Still '+saved+'? Or tell Joy a different name.';$('go').textContent='Play again, '+saved+'!'}}catch(e){}})();
+(function(){try{const saved=localStorage.getItem('hjw_name');
+ if(saved){$('nm').value=saved;$('titlesub').textContent="Joy remembers you, "+saved+".";$('titleask').textContent='Still '+saved+'? Or tell Joy a different name.';$('go').textContent='Play again, '+saved+'!';return}
+ // desktop build only: window.desktopAPI exists there (exposed by preload.js), never in the browser version
+ if(window.desktopAPI&&window.desktopAPI.isDesktop){const u=window.desktopAPI.getUsername();
+  if(u){$('nm').value=u.slice(0,14);$('titlesub').textContent="Joy already knows you, "+u+". It's installed on your computer now.";$('titleask').textContent='Is that still your name?'}}
+}catch(e){}})();
 $('go').onclick=()=>{S.name=($('nm').value||'Friend').trim().slice(0,14)||'Friend';try{localStorage.setItem('hjw_name',S.name)}catch(e){}
  initAudio();$('title').style.display='none';S.state='play';S.paused=true;
  S.visitN=visitCount();S.visitBonus=clamp((S.visitN-1)*.07,0,.35);

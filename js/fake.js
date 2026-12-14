@@ -77,6 +77,14 @@ function gameOverCard(){const c=$('crash');c.classList.add('on');
  const go=()=>{c.classList.remove('on');removeEventListener('keydown',go);c.onclick=null;location.reload()};
  setTimeout(()=>{c.onclick=go;addEventListener('keydown',go)},700)}
 function virusCard(){S.glitch=.6;sfx('warn');show('<h2>WARNING!! HAPPY VIRUS FOUND</h2><p>Too much joy detected in this game. Scanning your smile...</p><div class="bar"><i id="vb"></i></div><p id="vt">3 hugs found</p><small>(fake game screen, nothing on your device is scanned)</small>',{row:1,list:[['Fix it',()=>{hide();say('Fixed! ...Mostly.',2500)},1],['Ignore',()=>{hide();say('Ignoring Joy is rude.',2500)}]]},'virus');setTimeout(()=>{const b=$('vb');if(b)b.style.width='96%'},50);let n=3;const iv=setInterval(()=>{const e=$('vt');if(!e||!ov.classList.contains('on')){clearInterval(iv);return}n+=Math.floor(rnd(2,40));e.textContent=n+' hugs found'},400)}
+// real downloaded sound (assets/sfx/oh-my-pc.mp3); if it's missing or fails to load, just skips ahead silently
+function playCrashSound(cb){try{const a=new Audio('assets/sfx/oh-my-pc.mp3');a.volume=.8;let done=false;
+ const fin=()=>{if(done)return;done=true;cb&&cb()};a.addEventListener('ended',fin);a.addEventListener('error',fin);
+ a.play().then(()=>setTimeout(fin,3200)).catch(fin)}catch(e){cb&&cb()}}
+// fake slowdown/stutter before the crash: the game visibly janks, the tab title says "Not Responding", then the sound, then the crash screen
+function fakeLag(after){S.paused=true;busy=true;document.title='Happy Joy World (Not Responding)';sfx('low');
+ let ticks=0;const iv=setInterval(()=>{ticks++;S.glitch=.3+Math.random()*.5;
+  if(ticks>=7){clearInterval(iv);document.title=origTitle;S.paused=false;busy=false;playCrashSound(()=>crashScreen(after))}},190)}
 function crashScreen(after){S.paused=true;busy=true;sfx('glitch');const c=$('crash');c.classList.add('on');
  c.innerHTML='<b>Happy Joy World has stopped being happy.</b><br><br>ERROR: JOY_NOT_FOUND<br>Collecting smiles... 100%<br>Searching for '+esc(S.name)+'... found.<br><br>Nobody is happy here. Nobody is leaving.<br><br><span id="cr">Tap or press any key to restart</span>';
  const go=()=>{c.classList.remove('on');removeEventListener('keydown',go);c.onclick=null;S.glitch=1;sfx('happy');S.paused=false;busy=false;S.lastEvent=S.time;after&&after()};setTimeout(()=>{c.onclick=go;addEventListener('keydown',go)},900)}
